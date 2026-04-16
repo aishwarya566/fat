@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Rating Application</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .form-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .ratings-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .movie-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .movie-card h3 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .rating {
+            color: #ffc107;
+            font-size: 1.2em;
+            margin-bottom: 8px;
+        }
+
+        .review {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #999;
+            padding: 40px 0;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 Movie Rating System</h1>
+
+        <div class="content">
+            <!-- Form Section -->
+            <div class="form-section">
+                <h2>Add Movie Rating</h2>
+                <form id="movieForm">
+                    <div class="form-group">
+                        <label for="movieName">Movie Name:</label>
+                        <input type="text" id="movieName" placeholder="Enter movie name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rating">Rating (1-10):</label>
+                        <input type="number" id="rating" min="1" max="10" placeholder="Enter rating" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="review">Review:</label>
+                        <textarea id="review" rows="4" placeholder="Write your review..."></textarea>
+                    </div>
+
+                    <button type="submit">Submit Rating</button>
+                </form>
+            </div>
+
+            <!-- Ratings Display Section -->
+            <div class="ratings-section">
+                <h2>Recent Ratings</h2>
+                <div id="moviesList">
+                    <div class="empty-message">No ratings yet. Be the first to rate!</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/movies';
+
+        // Load movies on page load
+        document.addEventListener('DOMContentLoaded', loadMovies);
+
+        // Form submission
+        document.getElementById('movieForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const movieData = {
+                name: document.getElementById('movieName').value,
+                rating: parseInt(document.getElementById('rating').value),
+                review: document.getElementById('review').value
+            };
+
+            try {
+                const response = await fetch(API_BASE, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(movieData)
+                });
+
+                if (response.ok) {
+                    document.getElementById('movieForm').reset();
+                    loadMovies();
+                    alert('Rating submitted successfully!');
+                } else {
+                    alert('Error submitting rating');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error submitting rating');
+            }
+        });
+
+        // Load and display movies
+        async function loadMovies() {
+            try {
+                const response = await fetch(API_BASE);
+                const movies = await response.json();
+
+                const moviesList = document.getElementById('moviesList');
+
+                if (movies.length === 0) {
+                    moviesList.innerHTML = '<div class="empty-message">No ratings yet. Be the first to rate!</div>';
+                    return;
+                }
+
+                moviesList.innerHTML = movies.map(movie => `
+                    <div class="movie-card">
+                        <h3>${movie.name}</h3>
+                        <div class="rating">⭐ ${movie.rating}/10</div>
+                        <div class="review">${movie.review || 'No review provided'}</div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading movies:', error);
+            }
+        }
+    </script>
+</body>
+</html>

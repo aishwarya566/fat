@@ -10,10 +10,9 @@ FROM mcr.microsoft.com/dotnet/aspnet:6.0
 WORKDIR /app
 COPY --from=build /app/publish .
 
-
+# Copy HTML files
+COPY wwwroot /app/wwwroot
 
 EXPOSE 80
 ENV ASPNETCORE_URLS=http://+:80
 ENTRYPOINT ["dotnet", "MovieRatingApp.dll"]
-
-

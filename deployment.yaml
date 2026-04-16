@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: movie-rating-deployment
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: movie-rating
+  template:
+    metadata:
+      labels:
+        app: movie-rating
+    spec:
+      containers:
+      - name: movie-rating
+        image: aishu2006/movie-rating:latest
+        ports:
+        - containerPort: 80
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "250m"
+          limits:
+            memory: "128Mi"
+            cpu: "500m"
